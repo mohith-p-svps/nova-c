@@ -63,4 +63,9 @@ void interpret(
 // that failure rather than using *outResult.
 int callFunctionValue(VM* vm, Value funcVal, Value* args, int argCount, Value* outResult);
 
+// Keeps `value` visible to the garbage collector while a native function
+// still needs it across a callback into Nova code. Save vm->stackTop
+// before the first call and restore it when done.
+void vmPushRoot(VM* vm, Value value);
+
 #endif

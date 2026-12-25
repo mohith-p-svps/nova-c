@@ -27,6 +27,8 @@ static void push(VM* vm, Value value) {
 
 static Value pop(VM* vm) { return *--vm->stackTop; }
 
+void vmPushRoot(VM* vm, Value value) { push(vm, value); }
+
 static Value peek(VM* vm) { return vm->stackTop[-1]; }
 
 static int currentLine(VM* vm) {
@@ -264,11 +266,15 @@ void interpret(VM* vm, Chunk* chunk, CallFrame* frame, FunctionTable* functions)
             int globalIdx = (hi << 8) | lo;
             int argCount  = *vm->ip++;
 
+            // The arguments stay on the stack until the native returns, so
+            // the GC can still see them if the native calls back into Nova.
             Value args[MAX_ARGS];
-            for (int i = argCount - 1; i >= 0; i--) args[i] = pop(vm);
+            Value* base = vm->stackTop - argCount;
+            for (int i = 0; i < argCount; i++) args[i] = base[i];
 
             Value result = callNative(vm, globalIdx, args, argCount, currentLine(vm));
             for (int i = 0; i < argCount; i++) freeValue(args[i]);
+            vm->stackTop = base;
             if (novaHasError()) return;
             push(vm, result);
             break;
