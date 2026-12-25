@@ -13,7 +13,7 @@
 #include "execution_policy.h"
 #include "plugin_loader.h"
 
-#define NOVA_VERSION "0.1.0"
+#define NOVA_VERSION "1.0.1"
 
 // ─── helpers ───────────────────────────────────────────────────────────────
 
