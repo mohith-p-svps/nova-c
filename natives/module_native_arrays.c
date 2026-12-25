@@ -244,12 +244,15 @@ static Value arrays_map(VM* vm, Value* args, int argCount, int line) {
     if (!checkIsArray(args[0], "map", line)) return makeNull();
     NovaArray* a = args[0].as.array;
     Value result = makeArray();
+    Value* rootMark = vm->stackTop;
+    vmPushRoot(vm, result); // callbacks can trigger a collection
     for (int i = 0; i < a->count; i++) {
         Value callArgs[1] = { copyValue(a->items[i]) };
         Value out;
         if (!callFunctionValue(vm, args[1], callArgs, 1, &out)) return makeNull();
         arrayPush(result.as.array, out);
     }
+    vm->stackTop = rootMark;
     return result;
 }
 
@@ -258,6 +261,8 @@ static Value arrays_filter(VM* vm, Value* args, int argCount, int line) {
     if (!checkIsArray(args[0], "filter", line)) return makeNull();
     NovaArray* a = args[0].as.array;
     Value result = makeArray();
+    Value* rootMark = vm->stackTop;
+    vmPushRoot(vm, result); // callbacks can trigger a collection
     for (int i = 0; i < a->count; i++) {
         Value callArgs[1] = { copyValue(a->items[i]) };
         Value out;
@@ -266,6 +271,7 @@ static Value arrays_filter(VM* vm, Value* args, int argCount, int line) {
         freeValue(out);
         if (keep) arrayPush(result.as.array, copyValue(a->items[i]));
     }
+    vm->stackTop = rootMark;
     return result;
 }
 
